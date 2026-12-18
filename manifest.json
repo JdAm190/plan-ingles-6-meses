@@ -1,1 +1,9 @@
-
+{
+  "name": "Plan Inglés 6 Meses",
+  "short_name": "Inglés 6M",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "description": "Seguimiento diario de fases, repaso de Assimil, práctica de frases y vocabulario para aprender inglés."
+}
