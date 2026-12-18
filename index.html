@@ -1,1 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Plan Inglés 6 Meses</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Plan Inglés en 6 Meses</h1>
+      <p class="subtitle">Método por fases • Constancia diaria de 1 a 2 horas</p>
+    </div>
+    <button id="resetBtn" class="btn btn-ghost" type="button">Reiniciar datos</button>
+  </header>
 
+  <main class="container">
+    <!-- Panel superior de control y progreso -->
+    <section class="card stats-grid">
+      <div class="stat-box">
+        <span class="stat-label">Día del plan</span>
+        <div class="day-controls">
+          <button id="prevDayBtn" class="btn btn-small" type="button">-</button>
+          <strong id="dayNumber" class="stat-value">Día 1</strong>
+          <button id="nextDayBtn" class="btn btn-small" type="button">+</button>
+        </div>
+        <small id="phaseBadge" class="badge">Fase 1 (Meses 1–2)</small>
+      </div>
+
+      <div class="stat-box">
+        <span class="stat-label">Lección Assimil</span>
+        <div class="day-controls">
+          <button id="prevAssimilBtn" class="btn btn-small" type="button">-</button>
+          <strong id="assimilLesson" class="stat-value">Lección 1</strong>
+          <button id="nextAssimilBtn" class="btn btn-small" type="button">+</button>
+        </div>
+        <small id="assimilReviewHint" class="hint">A partir de la 51 repasarás la 1, 52 la 2...</small>
+      </div>
+
+      <div class="stat-box">
+        <span class="stat-label">Palabras dominadas</span>
+        <strong id="masteredCount" class="stat-value">0</strong>
+        <small id="vocabMilestone" class="hint">Meta Fase 1: 100 palabras</small>
+      </div>
+    </section>
+
+    <!-- Navegación por pestañas -->
+    <nav class="tabs" aria-label="Secciones de la aplicación">
+      <button class="tab active" data-tab="phases" type="button">Fases y hábitos</button>
+      <button class="tab" data-tab="glossika" type="button">Práctica Glossika</button>
+      <button class="tab" data-tab="vocab" type="button">Vocabulario y notas</button>
+    </nav>
+
+    <!-- Pestaña 1: Fases y Checklist Diario -->
+    <section id="tab-phases" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <h2>Checklist diario de la fase actual</h2>
+          <span id="checklistProgress" class="pill">0 / 0 completados</span>
+        </div>
+        <div id="checklistContainer" class="checklist"></div>
+      </div>
+
+      <div class="phases-roadmap">
+        <article class="card phase-card" data-phase="1">
+          <h3>Fase 1 • Meses 1 y 2 (Días 1–60)</h3>
+          <p>Pimsleur diario en voz alta + series con subtítulos en español + playlist de 5 a 8 canciones + 100 palabras más comunes + app opcional.</p>
+        </article>
+        <article class="card phase-card" data-phase="2">
+          <h3>Fase 2 • Meses 2.5 a 4.5 (Días 61–135)</h3>
+          <p>Pimsleur + Assimil (1–2 lecciones/día; desde la 51 repasa la 1, 52 la 2...) + series con subtítulos en inglés + libreta de expresiones + 500 palabras.</p>
+        </article>
+        <article class="card phase-card" data-phase="3">
+          <h3>Fase 3 • Meses 4.5 a 6 (Días 136–180)</h3>
+          <p>Glossika (20–25 frases/día: escuchar, escribir en inglés, traducir al español y verificar) + series sin subtítulos + 1,000 palabras.</p>
+        </article>
+        <article class="card phase-card" data-phase="4">
+          <h3>Fase 4 • Mes 6 en adelante</h3>
+          <p>Intercambio de idiomas gratuito (Discord, Tandem, HelloTalk, InterPals) + noticias, radio y podcasts en inglés según el acento elegido.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Pestaña 2: Entrenamiento de Frases (Glossika) -->
+    <section id="tab-glossika" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Entrenador de frases (estilo Glossika)</h2>
+          <span id="glossikaCounter" class="pill">Frase 1</span>
+        </div>
+        <p class="helper-text">
+          1) Escucha la frase en inglés. 2) Escríbela tal como la oyes. 3) Escribe su traducción al español y comprueba.
+        </p>
+
+        <div class="audio-bar">
+          <button id="speakSentenceBtn" class="btn btn-primary" type="button">Escuchar frase en inglés</button>
+          <button id="prevSentenceBtn" class="btn btn-ghost" type="button">Anterior</button>
+          <button id="nextSentenceBtn" class="btn btn-ghost" type="button">Siguiente</button>
+        </div>
+
+        <label class="field">
+          <span>Escribe lo que escuchaste en inglés:</span>
+          <input id="userEnglishInput" type="text" placeholder="Ej. I need to practice every day..." autocomplete="off" />
+        </label>
+
+        <label class="field">
+          <span>Tu traducción al español:</span>
+          <input id="userSpanishInput" type="text" placeholder="Ej. Necesito practicar todos los días..." autocomplete="off" />
+        </label>
+
+        <div class="audio-bar">
+          <button id="checkSentenceBtn" class="btn btn-primary" type="button">Verificar frase</button>
+        </div>
+
+        <div id="sentenceFeedback" class="feedback hidden"></div>
+      </div>
+    </section>
+
+    <!-- Pestaña 3: Vocabulario Base y Libreta -->
+    <section id="tab-vocab" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Palabras clave para empezar</h2>
+          <div class="filter-group">
+            <button class="btn btn-small filter-btn active" data-tier="all" type="button">Todas</button>
+            <button class="btn btn-small filter-btn" data-tier="100" type="button">Top 100</button>
+            <button class="btn btn-small filter-btn" data-tier="500" type="button">Base 500</button>
+            <button class="btn btn-small filter-btn" data-tier="1000" type="button">Meta 1,000</button>
+          </div>
+        </div>
+        <div id="vocabList" class="vocab-grid"></div>
+      </div>
+
+      <div class="card">
+        <h2>Libreta de expresiones (series, canciones y charlas)</h2>
+        <form id="noteForm" class="note-form">
+          <input id="noteEnglish" type="text" placeholder="Expresión en inglés (ej. I'm running late)" required />
+          <input id="noteSpanish" type="text" placeholder="Significado o contexto (ej. Voy tarde)" required />
+          <button class="btn btn-primary" type="submit">Guardar</button>
+        </form>
+        <ul id="notesList" class="notes-list"></ul>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
