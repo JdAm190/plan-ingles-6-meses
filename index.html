@@ -12,7 +12,7 @@
   <header class="topbar">
     <div>
       <h1>Plan Inglés en 6 Meses</h1>
-      <p class="subtitle">Método por fases • Constancia diaria de 1 a 2 horas</p>
+      <p class="subtitle">Método por fases • Constancia diaria de 1 hora y media (90 min)</p>
     </div>
     <button id="resetBtn" class="btn btn-ghost" type="button">Reiniciar datos</button>
   </header>
@@ -66,25 +66,25 @@
           <button type="button" class="card phase-card selectable" data-phase="1">
             <h3>Fase 1 • Meses 1 y 2</h3>
             <span class="phase-tag" id="phaseSummary1">Días 1–60 • 0/5</span>
-            <p>Pimsleur en voz alta + series con subtítulos en español + 5–8 canciones + 100 palabras.</p>
+            <p>Pimsleur en voz alta + series con subtítulos en español + 5–8 canciones + 100 palabras. (90 min)</p>
           </button>
 
           <button type="button" class="card phase-card selectable" data-phase="2">
             <h3>Fase 2 • Meses 2.5 a 4.5</h3>
             <span class="phase-tag" id="phaseSummary2">Días 61–135 • 0/5</span>
-            <p>Pimsleur + Assimil (repaso desde lección 51) + subtítulos en inglés + 500 palabras.</p>
+            <p>Pimsleur + Assimil (repaso desde lección 51) + subtítulos en inglés + 500 palabras. (90 min)</p>
           </button>
 
           <button type="button" class="card phase-card selectable" data-phase="3">
             <h3>Fase 3 • Meses 4.5 a 6</h3>
             <span class="phase-tag" id="phaseSummary3">Días 136–180 • 0/4</span>
-            <p>Glossika (20–25 frases/día) + series sin subtítulos + 1,000 palabras.</p>
+            <p>Glossika (20–25 frases/día) + series sin subtítulos + 1,000 palabras. (90 min)</p>
           </button>
 
           <button type="button" class="card phase-card selectable" data-phase="4">
             <h3>Fase 4 • Mes 6 en adelante</h3>
             <span class="phase-tag" id="phaseSummary4">Día 181+ • 0/3</span>
-            <p>Intercambio de idiomas (Discord, Tandem, HelloTalk, InterPals) + podcasts y noticias.</p>
+            <p>Intercambio de idiomas (Discord, Tandem, HelloTalk, InterPals) + podcasts y noticias. (90 min)</p>
           </button>
         </div>
       </div>
@@ -93,8 +93,14 @@
       <div class="card" id="selectedPhaseChecklistCard">
         <div class="card-header">
           <h2 id="selectedPhaseTitle">2. Checklist de la Fase 1</h2>
-          <span id="checklistProgress" class="pill">0 / 5 completados</span>
+          <div class="header-pills">
+            <span id="phaseTotalTime" class="pill">Total: 90 min</span>
+            <span id="checklistProgress" class="pill">0 / 5 completados</span>
+          </div>
         </div>
+        <p class="helper-text" style="margin-bottom:10px;">
+          Toca cualquier actividad para abrir su misión con temporizador. Al terminar el tiempo, se marcará sola como completada.
+        </p>
         <div id="checklistContainer" class="checklist"></div>
       </div>
     </section>
@@ -160,6 +166,35 @@
       </div>
     </section>
   </main>
+
+  <!-- Modal / Pantalla de Misión con Temporizador -->
+  <div id="missionModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="missionTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span id="missionBadge" class="badge">Fase 1 • 25 min</span>
+          <h2 id="missionTitle">Lección diaria</h2>
+        </div>
+        <button id="closeMissionBtn" class="btn btn-ghost btn-small" type="button" aria-label="Volver sin marcar">✕ Volver</button>
+      </div>
+
+      <div class="timer-panel">
+        <div id="missionTimer" class="timer-display">25:00</div>
+        <div class="progress-track">
+          <div id="missionProgressBar" class="progress-fill"></div>
+        </div>
+        <div class="timer-controls">
+          <button id="startTimerBtn" class="btn btn-primary" type="button">▶ Iniciar</button>
+          <button id="pauseTimerBtn" class="btn btn-ghost" type="button">⏸ Pausar</button>
+          <button id="resetTimerBtn" class="btn btn-ghost" type="button">↺ Reiniciar</button>
+          <button id="completeNowBtn" class="btn btn-ok" type="button">✓ Finalizar y marcar</button>
+        </div>
+        <small id="timerStatus" class="hint">Presiona Iniciar cuando estés listo. Al llegar a 00:00 se marcará automáticamente.</small>
+      </div>
+
+      <div id="missionContent" class="mission-content"></div>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>
