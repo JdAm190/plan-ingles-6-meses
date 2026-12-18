@@ -54,33 +54,45 @@
       <button class="tab" data-tab="vocab" type="button">Vocabulario y notas</button>
     </nav>
 
-    <!-- Pestaña 1: Fases y Checklist Diario -->
+    <!-- Pestaña 1: Primero eliges la fase, luego aparece su checklist -->
     <section id="tab-phases" class="tab-panel active">
       <div class="card">
         <div class="card-header">
-          <h2>Checklist diario de la fase actual</h2>
+          <h2>1. Selecciona una fase para ver su plan y checklist</h2>
+          <button id="syncDayToPhaseBtn" class="btn btn-small" type="button">Ir a fase de mi día actual</button>
+        </div>
+
+        <div class="phases-roadmap" id="phaseSelector">
+          <article class="card phase-card selectable" data-phase="1" tabindex="0" role="button">
+            <h3>Fase 1 • Meses 1 y 2</h3>
+            <span class="phase-tag">Días 1–60</span>
+            <p>Pimsleur diario en voz alta + series con subtítulos en español + playlist de 5 a 8 canciones + 100 palabras más comunes + app opcional.</p>
+          </article>
+          <article class="card phase-card selectable" data-phase="2" tabindex="0" role="button">
+            <h3>Fase 2 • Meses 2.5 a 4.5</h3>
+            <span class="phase-tag">Días 61–135</span>
+            <p>Pimsleur + Assimil (1–2 lecciones/día; desde la 51 repasa la 1, 52 la 2...) + series con subtítulos en inglés + libreta de expresiones + 500 palabras.</p>
+          </article>
+          <article class="card phase-card selectable" data-phase="3" tabindex="0" role="button">
+            <h3>Fase 3 • Meses 4.5 a 6</h3>
+            <span class="phase-tag">Días 136–180</span>
+            <p>Glossika (20–25 frases/día: escuchar, escribir en inglés, traducir al español y verificar) + series sin subtítulos + 1,000 palabras.</p>
+          </article>
+          <article class="card phase-card selectable" data-phase="4" tabindex="0" role="button">
+            <h3>Fase 4 • Mes 6 en adelante</h3>
+            <span class="phase-tag">Día 181+</span>
+            <p>Intercambio de idiomas gratuito (Discord, Tandem, HelloTalk, InterPals) + noticias, radio y podcasts en inglés según el acento elegido.</p>
+          </article>
+        </div>
+      </div>
+
+      <!-- Checklist dinámico según la fase seleccionada -->
+      <div class="card" id="selectedPhaseChecklistCard">
+        <div class="card-header">
+          <h2 id="selectedPhaseTitle">2. Checklist de la Fase 1</h2>
           <span id="checklistProgress" class="pill">0 / 0 completados</span>
         </div>
         <div id="checklistContainer" class="checklist"></div>
-      </div>
-
-      <div class="phases-roadmap">
-        <article class="card phase-card" data-phase="1">
-          <h3>Fase 1 • Meses 1 y 2 (Días 1–60)</h3>
-          <p>Pimsleur diario en voz alta + series con subtítulos en español + playlist de 5 a 8 canciones + 100 palabras más comunes + app opcional.</p>
-        </article>
-        <article class="card phase-card" data-phase="2">
-          <h3>Fase 2 • Meses 2.5 a 4.5 (Días 61–135)</h3>
-          <p>Pimsleur + Assimil (1–2 lecciones/día; desde la 51 repasa la 1, 52 la 2...) + series con subtítulos en inglés + libreta de expresiones + 500 palabras.</p>
-        </article>
-        <article class="card phase-card" data-phase="3">
-          <h3>Fase 3 • Meses 4.5 a 6 (Días 136–180)</h3>
-          <p>Glossika (20–25 frases/día: escuchar, escribir en inglés, traducir al español y verificar) + series sin subtítulos + 1,000 palabras.</p>
-        </article>
-        <article class="card phase-card" data-phase="4">
-          <h3>Fase 4 • Mes 6 en adelante</h3>
-          <p>Intercambio de idiomas gratuito (Discord, Tandem, HelloTalk, InterPals) + noticias, radio y podcasts en inglés según el acento elegido.</p>
-        </article>
       </div>
     </section>
 
