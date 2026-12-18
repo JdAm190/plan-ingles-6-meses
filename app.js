@@ -1,276 +1,425 @@
-const STORAGE_KEY = "plan_ingles_6_meses_v4";
+const STORAGE_KEY = "plan_ingles_6_meses_v5";
 
 const PHASE_META = {
-  1: { title: "2. Checklist de la Fase 1 (Meses 1–2 • Días 1–60)", range: "Días 1–60" },
-  2: { title: "2. Checklist de la Fase 2 (Meses 2.5–4.5 • Días 61–135)", range: "Días 61–135" },
-  3: { title: "2. Checklist de la Fase 3 (Meses 4.5–6 • Días 136–180)", range: "Días 136–180" },
-  4: { title: "2. Checklist de la Fase 4 (Mes 6 en adelante • Día 181+)", range: "Día 181+" }
+  1: { title: "2. Checklist de la Fase 1 (Meses 1–2 • Días 1–60)", range: "Días 1–60", start: 1, end: 60 },
+  2: { title: "2. Checklist de la Fase 2 (Meses 2.5–4.5 • Días 61–135)", range: "Días 61–135", start: 61, end: 135 },
+  3: { title: "2. Checklist de la Fase 3 (Meses 4.5–6 • Días 136–180)", range: "Días 136–180", start: 136, end: 180 },
+  4: { title: "2. Checklist de la Fase 4 (Mes 6 en adelante • Día 181+)", range: "Día 181+", start: 181, end: Infinity }
 };
 
-/* Cada fase suma exactamente 90 minutos (1 hora y media) */
-const PHASE_CHECKLISTS = {
+/* =========================================================
+   BANCOS DE EJERCICIOS QUE CAMBIAN CADA DÍA (Días 1, 2, 3, 4, 5, 6...)
+   Se rotan automáticamente usando el número de día.
+   ========================================================= */
+
+const DAILY_PIMSLEUR_SETS = {
   1: [
     {
-      label: "Hacer lección diaria de Pimsleur (25 min) repitiendo todo en voz alta",
-      minutes: 25,
-      type: "pimsleur",
-      missionTitle: "Misión 1 • Lección Pimsleur (Nivel 1)",
-      objective: "Escucha cada frase, repite en voz alta imitando el ritmo y responde antes de que la voz dé la solución.",
-      steps: [
-        "Min 0–5: Escucha el diálogo completo sin leer y trata de captar la idea general.",
-        "Min 5–18: Repite cada línea en voz alta usando el botón 'Oír'. Haz una pausa de 2 segundos y dilo sin mirar.",
-        "Min 18–25: Tapa la columna en inglés mentalmente y traduce desde el español al inglés en voz alta."
-      ],
+      topic: "Saludos y presentaciones",
       dialogue: [
         { en: "Excuse me, do you understand English?", es: "Disculpe, ¿entiende inglés?", pron: "eks-kiús mi, du yu an-der-stánd ín-glish" },
         { en: "No, I don't understand English well.", es: "No, no entiendo bien el inglés.", pron: "nou, ai dont an-der-stánd ín-glish uel" },
         { en: "I understand a little.", es: "Entiendo un poco.", pron: "ai an-der-stánd a lí-tol" },
-        { en: "Are you American?", es: "¿Eres estadounidense?", pron: "ar yu a-mé-ri-kan" },
+        { en: "Are you from the United States?", es: "¿Eres de Estados Unidos?", pron: "ar yu from de iu-nái-ted stéits" },
         { en: "No, I am from Colombia.", es: "No, soy de Colombia.", pron: "nou, ai am from ko-lóm-bia" },
-        { en: "Do you speak Spanish?", es: "¿Hablas español?", pron: "du yu spik spá-nish" },
-        { en: "Yes, I speak Spanish very well.", es: "Sí, hablo español muy bien.", pron: "yes, ai spik spá-nish vé-ri uel" },
+        { en: "Nice to meet you!", es: "¡Mucho gusto!", pron: "náis tu mit yu" }
+      ]
+    },
+    {
+      topic: "Trabajo y rutina diaria",
+      dialogue: [
         { en: "Where are you going today?", es: "¿A dónde vas hoy?", pron: "uér ar yu góu-in tu-déi" },
         { en: "I am going to work.", es: "Voy a trabajar.", pron: "ai am góu-in tu uérk" },
+        { en: "What time do you start?", es: "¿A qué hora empiezas?", pron: "uat táim du yu start" },
+        { en: "I start at seven in the morning.", es: "Empiezo a las siete de la mañana.", pron: "ai start at sé-ven in de mór-nin" },
+        { en: "I finish at five in the afternoon.", es: "Termino a las cinco de la tarde.", pron: "ai fí-nish at fáiv in de af-ter-nún" },
+        { en: "Today is a busy day.", es: "Hoy es un día ocupado.", pron: "tu-déi is a bí-zi dei" }
+      ]
+    },
+    {
+      topic: "Comida, agua y pedidos",
+      dialogue: [
         { en: "I would like to drink some water, please.", es: "Me gustaría tomar un poco de agua, por favor.", pron: "ai uud láik tu drink sam uó-ter, plis" },
-        { en: "What time is it?", es: "¿Qué hora es?", pron: "uat táim is it" },
-        { en: "It's eight o'clock in the morning.", es: "Son las ocho de la mañana.", pron: "its éit o-klók in de mór-nin" }
+        { en: "Are you hungry?", es: "¿Tienes hambre?", pron: "ar yu ján-gri" },
+        { en: "Yes, I want to eat something.", es: "Sí, quiero comer algo.", pron: "yes, ai uánt tu it sám-zin" },
+        { en: "Do you want coffee or tea?", es: "¿Quieres café o té?", pron: "du yu uánt kó-fi or ti" },
+        { en: "Coffee, please. Not too much sugar.", es: "Café, por favor. No mucha azúcar.", pron: "kó-fi, plis. not tu mach shú-gar" },
+        { en: "The check, please.", es: "La cuenta, por favor.", pron: "de chek, plis" }
       ]
     },
     {
-      label: "Ver serie o película en inglés con subtítulos en español",
-      minutes: 25,
-      type: "guide",
-      missionTitle: "Misión 2 • Serie con subtítulos en español",
-      objective: "Acostumbrar tu oído al sonido real del inglés apoyándote en el significado en español.",
-      steps: [
-        "Elige 1 episodio de una serie que ya conozcas o te guste (sitcom de 20–25 min funciona ideal).",
-        "Activa audio en inglés y subtítulos en español.",
-        "Concéntrate en atrapar palabras sueltas que ya conoces (hello, thank you, let's go, right now).",
-        "Al terminar, anota 2 expresiones útiles en tu pestaña 'Vocabulario y notas'."
+      topic: "Direcciones y ubicación",
+      dialogue: [
+        { en: "Excuse me, where is the bank?", es: "Disculpe, ¿dónde está el banco?", pron: "eks-kiús mi, uér is de bank" },
+        { en: "It is near the park.", es: "Está cerca del parque.", pron: "it is nir de park" },
+        { en: "Go straight and turn right.", es: "Siga derecho y gire a la derecha.", pron: "gou stréit and térn ráit" },
+        { en: "Is it far from here?", es: "¿Está lejos de aquí?", pron: "is it far from jir" },
+        { en: "No, it's just five minutes away.", es: "No, está a solo cinco minutos.", pron: "nou, its yast fáiv mí-nits a-uéi" },
+        { en: "Thank you very much!", es: "¡Muchas gracias!", pron: "zenk yu vé-ri mach" }
       ]
     },
     {
-      label: "Escuchar y seguir letra de 5 a 8 canciones en inglés",
-      minutes: 20,
-      type: "guide",
-      missionTitle: "Misión 3 • Canciones con letra (Karaoke)",
-      objective: "Mejorar pronunciación y fluidez conectando sonidos como en el habla real.",
-      steps: [
-        "Escoge 5 a 8 canciones que disfrutes (ej. classic rock, pop lento o baladas claras).",
-        "Pon la letra en pantalla (inglés) y léela mientras escuchas.",
-        "Canta o susurra en voz alta imitando la entonación del cantante.",
-        "Repite 1 vez el coro de la canción que más te gustó."
+      topic: "Números, precios y compras",
+      dialogue: [
+        { en: "How much is this?", es: "¿Cuánto cuesta esto?", pron: "jau mach is dis" },
+        { en: "It is fifteen dollars.", es: "Son quince dólares.", pron: "it is fif-tín dó-lars" },
+        { en: "That is a good price.", es: "Es un buen precio.", pron: "dat is a gud práis" },
+        { en: "Do you have something smaller?", es: "¿Tienes algo más pequeño?", pron: "du yu jav sám-zin smó-ler" },
+        { en: "I will take it.", es: "Me lo llevo.", pron: "ai uil teik it" },
+        { en: "Do you accept cards?", es: "¿Aceptan tarjetas?", pron: "du yu ak-sépt kards" }
       ]
     },
     {
-      label: "Practicar la lista de las 100 palabras más comunes",
-      minutes: 12,
-      type: "guide",
-      missionTitle: "Misión 4 • Top 100 palabras",
-      objective: "Memorizar los pilares del idioma (verbos, artículos y conectores básicos).",
-      steps: [
-        "Ve a la pestaña 'Vocabulario y notas' y filtra por 'Top 100'.",
-        "Presiona 'Oír' en cada palabra y repítela 3 veces en voz alta.",
-        "Arma 1 frase corta mental con 5 de esas palabras (ej. 'I want to go').",
-        "Marca con '+' las palabras que ya reconozcas al instante."
-      ]
-    },
-    {
-      label: "Sesión corta opcional en app (Duolingo / LingoDeer)",
-      minutes: 8,
-      type: "guide",
-      missionTitle: "Misión 5 • Cierre rápido en app",
-      objective: "Mantener racha y reforzar lectura/escritura básica sin cansarte.",
-      steps: [
-        "Abre Duolingo o LingoDeer y haz 1 o 2 lecciones rápidas.",
-        "Antes de leer cada respuesta, pronúnciala en voz alta.",
-        "No te quedes más de 8 minutos aquí: la prioridad son las misiones de audio."
+      topic: "Familia y planes de fin de semana",
+      dialogue: [
+        { en: "Do you have any plans for tomorrow?", es: "¿Tienes planes para mañana?", pron: "du yu jav é-ni plans for tu-mó-rou" },
+        { en: "I am going to visit my family.", es: "Voy a visitar a mi familia.", pron: "ai am góu-in tu ví-zit mai fá-mi-li" },
+        { en: "My wife likes music a lot.", es: "A mi esposa le gusta mucho la música.", pron: "mai uáif láiks miú-zik a lot" },
+        { en: "We want to watch a movie tonight.", es: "Queremos ver una película esta noche.", pron: "ui uánt tu uach a mú-vi tu-náit" },
+        { en: "What time should we leave?", es: "¿A qué hora deberíamos salir?", pron: "uat táim shud ui liv" },
+        { en: "Let's go at six o'clock.", es: "Vamos a las seis en punto.", pron: "lets gou at siks o-klók" }
       ]
     }
   ],
-
   2: [
     {
-      label: "Completar lección diaria de Pimsleur en voz alta",
-      minutes: 25,
-      type: "pimsleur",
-      missionTitle: "Misión 1 • Lección Pimsleur (Nivel 2)",
-      objective: "Responder más rápido en conversaciones cotidianas de compras, horarios y planes.",
-      steps: [
-        "Min 0–5: Escucha las preguntas rápidas sin leer y responde en voz alta.",
-        "Min 5–18: Repite el diálogo completo cuidando la entonación de pregunta y afirmación.",
-        "Min 18–25: Cambia una palabra en cada frase (ej. hoy -> mañana, café -> agua) para pensar en inglés."
-      ],
+      topic: "Planes y citas",
       dialogue: [
         { en: "What are you doing tonight?", es: "¿Qué vas a hacer esta noche?", pron: "uat ar yu dú-in tu-náit" },
         { en: "I'm going to have dinner with my wife.", es: "Voy a cenar con mi esposa.", pron: "aim góu-in tu jav dí-ner uiz mai uáif" },
-        { en: "How much does this cost?", es: "¿Cuánto cuesta esto?", pron: "jau mach das dis kost" },
-        { en: "It's twenty-five dollars.", es: "Son veinticinco dólares.", pron: "its tuén-ti fáiv dó-lars" },
         { en: "Can we meet tomorrow at nine?", es: "¿Podemos vernos mañana a las nueve?", pron: "kan ui mit tu-mó-rou at náin" },
-        { en: "Sure, that works for me.", es: "Claro, me sirve / me funciona.", pron: "shur, dat uérks for mi" },
-        { en: "Could you say that again, please?", es: "¿Podrías repetir eso, por favor?", pron: "kud yu sei dat a-guén, plis" },
-        { en: "I'm sorry, I was busy yesterday.", es: "Lo siento, estuve ocupado ayer.", pron: "aim só-ri, ai uas bí-zi yés-ter-dei" },
-        { en: "Do you want to go by car?", es: "¿Quieres ir en carro?", pron: "du yu uánt tu gou bai kar" },
+        { en: "Sure, that works for me.", es: "Claro, me sirve.", pron: "shur, dat uérks for mi" },
         { en: "Let's leave in ten minutes.", es: "Salgamos en diez minutos.", pron: "lets liv in ten mí-nits" }
       ]
     },
     {
-      label: "Hacer 1–2 lecciones de Assimil (y aplicar regla de repaso desde la 51)",
-      minutes: 25,
-      type: "guide",
-      missionTitle: "Misión 2 • Assimil (Método intuitivo)",
-      objective: "Leer y escuchar estructuras naturales del inglés y activar el repaso desde la lección 51.",
-      steps: [
-        "Lee el diálogo de la lección actual en inglés mientras escuchas el audio.",
-        "Mira la traducción solo cuando no entiendas una frase.",
-        "Repite el diálogo frase por frase imitando la melodía.",
-        "Si vas en la lección 51 o más: dedica 10 min a traducir al inglés la lección (Actual - 50) como indica tu panel superior."
+      topic: "Hablar del pasado",
+      dialogue: [
+        { en: "What did you do yesterday?", es: "¿Qué hiciste ayer?", pron: "uat did yu du yés-ter-dei" },
+        { en: "I worked all morning.", es: "Trabajé toda la mañana.", pron: "ai uérkt ol mór-nin" },
+        { en: "I'm sorry, I was busy yesterday.", es: "Lo siento, estuve ocupado ayer.", pron: "aim só-ri, ai uas bí-zi yés-ter-dei" },
+        { en: "Did you enjoy the trip?", es: "¿Disfrutaste el viaje?", pron: "did yu en-yói de trip" },
+        { en: "Yes, it was amazing!", es: "¡Sí, fue increíble!", pron: "yes, it uas a-méi-zin" }
       ]
     },
     {
-      label: "Ver serie con subtítulos en inglés y anotar expresiones nuevas",
-      minutes: 20,
-      type: "guide",
-      missionTitle: "Misión 3 • Serie con subtítulos en inglés",
-      objective: "Conectar lo que escuchas con cómo se escribe realmente.",
-      steps: [
-        "Pon audio en inglés y subtítulos EN INGLÉS.",
-        "No pauses cada segundo; solo pausa cuando salga una expresión muy útil o repetida.",
-        "Anota de 3 a 5 expresiones nuevas en tu libreta de la app."
+      topic: "Pedir ayuda y aclaraciones",
+      dialogue: [
+        { en: "Could you say that again, please?", es: "¿Podrías repetir eso, por favor?", pron: "kud yu sei dat a-guén, plis" },
+        { en: "Could you speak a bit slower?", es: "¿Podrías hablar un poco más despacio?", pron: "kud yu spik a bit slóu-er" },
+        { en: "How do you say this in English?", es: "¿Cómo se dice esto en inglés?", pron: "jau du yu sei dis in ín-glish" },
+        { en: "What does that word mean?", es: "¿Qué significa esa palabra?", pron: "uat das dat uérd min" },
+        { en: "Oh, now I get it!", es: "¡Ah, ahora lo entiendo!", pron: "ou, nau ai guet it" }
       ]
     },
     {
-      label: "Repasar vocabulario hasta las 500 palabras más comunes con tarjetas",
-      minutes: 12,
-      type: "guide",
-      missionTitle: "Misión 4 • Vocabulario Base 500",
-      objective: "Expandir conectores y palabras de uso diario (because, enough, although, toward...).",
-      steps: [
-        "Ve a 'Vocabulario y notas' y filtra por 'Base 500'.",
-        "Repasa en voz alta las que no tengas marcadas.",
-        "Intenta decir el significado en español antes de leerlo."
-      ]
-    },
-    {
-      label: "Escuchar música o app de apoyo",
-      minutes: 8,
-      type: "guide",
-      missionTitle: "Misión 5 • Refuerzo ligero",
-      objective: "Cerrar la sesión de 90 minutos relajando el oído.",
-      steps: [
-        "Escucha 2 canciones siguiendo la letra en inglés sin traducción.",
-        "O haz 1 lección corta de repaso en tu app."
+      topic: "Viajes y transporte",
+      dialogue: [
+        { en: "How long does it take to get there?", es: "¿Cuánto tiempo toma llegar allá?", pron: "jau lon das it teik tu guet der" },
+        { en: "It takes about two hours by car.", es: "Toma unas dos horas en carro.", pron: "it teiks a-báut tu áu-ers bai kar" },
+        { en: "Do you want to go by motorcycle?", es: "¿Quieres ir en moto?", pron: "du yu uánt tu gou bai móu-ter-sai-kol" },
+        { en: "The weather looks great today.", es: "El clima se ve genial hoy.", pron: "de ué-der luks gréit tu-déi" },
+        { en: "Have a safe trip!", es: "¡Que tengas un buen viaje!", pron: "jav a séif trip" }
       ]
     }
   ],
-
   3: [
     {
-      label: "Practicar 20–25 frases al estilo Glossika (escuchar, escribir, traducir y revisar)",
-      minutes: 25,
-      type: "pimsleur",
-      missionTitle: "Misión 1 • Entrenamiento rápido Glossika / Pimsleur",
-      objective: "Automatizar frases completas de conversación real sin traducir palabra por palabra.",
-      steps: [
-        "Ve a la pestaña 'Práctica Glossika' si quieres escribir y verificar.",
-        "Aquí tienes un set de frases clave: dale 'Oír', repite 2 veces en voz alta y tradúcela sin mirar.",
-        "Enfócate en la velocidad y fluidez natural."
-      ],
+      topic: "Fluidez y ritmo natural",
       dialogue: [
         { en: "Consistency every day matters more than speed.", es: "La constancia diaria importa más que la velocidad.", pron: "kon-sís-ten-si év-ri dei má-ters mor dan spid" },
         { en: "I'm getting used to listening without subtitles.", es: "Me estoy acostumbrando a escuchar sin subtítulos.", pron: "aim gué-tin iúst tu lí-se-nin uiz-áut sáb-tai-tols" },
-        { en: "What does this expression mean?", es: "¿Qué significa esta expresión?", pron: "uat das dis eks-pré-shon min" },
         { en: "I'll let you know as soon as I arrive.", es: "Te aviso tan pronto como llegue.", pron: "ail let yu nou as sun as ai a-ráiv" },
-        { en: "It took me a while to understand it.", es: "Me tomó un rato entenderlo.", pron: "it tuk mi a uáil tu an-der-stánd it" },
+        { en: "It took me a while to understand it.", es: "Me tomó un rato entenderlo.", pron: "it tuk mi a uáil tu an-der-stánd it" }
+      ]
+    },
+    {
+      topic: "Opiniones y explicaciones",
+      dialogue: [
         { en: "Could you explain it in a different way?", es: "¿Podrías explicarlo de otra manera?", pron: "kud yu eks-pléin it in a dí-fe-rent uéi" },
-        { en: "I've been practicing English for four months.", es: "He estado practicando inglés por cuatro meses.", pron: "aiv bin prák-ti-sin ín-glish for for manz" },
-        { en: "Let's take a break and continue later.", es: "Tomemos un descanso y seguimos más tarde.", pron: "lets teik a breik and kon-tí-niu léi-ter" }
+        { en: "That makes a lot of sense to me.", es: "Eso tiene mucho sentido para mí.", pron: "dat meiks a lot of sens tu mi" },
+        { en: "From my point of view, it's better to start early.", es: "Desde mi punto de vista, es mejor empezar temprano.", pron: "from mai point of viu, its bé-ter tu start ér-li" },
+        { en: "I've been practicing English for four months.", es: "He estado practicando inglés por cuatro meses.", pron: "aiv bin prák-ti-sin ín-glish for for manz" }
       ]
     },
     {
-      label: "Ver serie o video en inglés SIN subtítulos para entrenar el oído",
-      minutes: 30,
-      type: "guide",
-      missionTitle: "Misión 2 • Inmersión SIN subtítulos",
-      objective: "Entrenar al cerebro a captar ideas reales por contexto y entonación.",
-      steps: [
-        "Apaga por completo los subtítulos.",
-        "Mira un episodio de YouTube, serie o documental sobre un tema que te apasione (música, mecánica, tecnología, viajes).",
-        "Al minuto 15, resume en 2 frases en voz alta lo que está pasando."
-      ]
-    },
-    {
-      label: "Avanzar en vocabulario hacia las 1,000 palabras más comunes",
-      minutes: 20,
-      type: "guide",
-      missionTitle: "Misión 3 • Meta 1,000 palabras",
-      objective: "Dominar vocabulario intermedio (throughout, meanwhile, reluctant, accomplish...).",
-      steps: [
-        "Abre 'Vocabulario y notas' y selecciona 'Meta 1,000'.",
-        "Escucha y repite cada palabra.",
-        "Inventa una oración real de tu día usando cada palabra nueva."
-      ]
-    },
-    {
-      label: "Si aplica, avanzar en curso de perfeccionamiento",
-      minutes: 15,
-      type: "guide",
-      missionTitle: "Misión 4 • Pulido de pronunciación / gramática",
-      objective: "Corregir detalles finos de pronunciación o conectores.",
-      steps: [
-        "Elige un tema específico (ej. phrasal verbs comunes o sonido de 'th').",
-        "Graba 1 minuto de tu voz hablando en inglés y escúchalo para detectar mejoras."
-      ]
-    }
-  ],
-
-  4: [
-    {
-      label: "Tener sesión de intercambio de idiomas (Discord, Tandem, HelloTalk o InterPals)",
-      minutes: 40,
-      type: "guide",
-      missionTitle: "Misión 1 • Conversación real (Intercambio)",
-      objective: "Hablar sin miedo con nativos u otros estudiantes para consolidar la fluidez.",
-      steps: [
-        "Conéctate a una sala de voz en Discord, Tandem, HelloTalk o InterPals.",
-        "Dedica 20 min a hablar en inglés y 20 min a ayudar a tu compañero en español.",
-        "Si te falta una palabra, describe la idea en inglés en lugar de cambiar al español.",
-        "Al terminar, anota 3 frases nuevas que escuchaste de tu compañero."
-      ]
-    },
-    {
-      label: "Escuchar podcast o radio en inglés de tu país/acento preferido",
-      minutes: 30,
-      type: "guide",
-      missionTitle: "Misión 2 • Podcast o radio nativa",
-      objective: "Acostumbrar el oído a ritmo natural, chistes y acentos reales.",
-      steps: [
-        "Pon un podcast en inglés de un tema que te guste (música, noticias, tecnología, entrevistas).",
-        "Escucha de corrido durante 30 minutos.",
-        "Repite en voz alta alguna frase interesante que diga el locutor."
-      ]
-    },
-    {
-      label: "Leer noticia o artículo corto en inglés y anotar modismos",
-      minutes: 20,
-      type: "guide",
-      missionTitle: "Misión 3 • Lectura y modismos",
-      objective: "Ampliar vocabulario avanzado y expresiones idiomáticas actuales.",
-      steps: [
-        "Lee 1 artículo o noticia corta en inglés (ej. BBC News, NPR o blogs de tu interés).",
-        "Subraya los modismos o expresiones que no conocías.",
-        "Guárdalos en la 'Libreta de expresiones' de la app con su significado."
+      topic: "Expresiones de uso diario",
+      dialogue: [
+        { en: "Let's take a break and continue later.", es: "Tomemos un descanso y seguimos más tarde.", pron: "lets teik a breik and kon-tí-niu léi-ter" },
+        { en: "I'm running a little late today.", es: "Hoy voy un poco tarde.", pron: "aim rá-nin a lí-tol leit tu-déi" },
+        { en: "No worries, take your time.", es: "No te preocupes, tómate tu tiempo.", pron: "nou ué-ris, teik yor táim" },
+        { en: "Let me double check that for you.", es: "Déjame revisar eso dos veces por ti.", pron: "let mi dá-bol chek dat for yu" }
       ]
     }
   ]
 };
+
+const SERIES_FOCUS_BY_DAY = [
+  "Atrapa 5 saludos y despedidas reales.",
+  "Anota 2 frases que usen para pedir algo o agradecer.",
+  "Fíjate en cómo pronuncian 'gonna', 'wanna' o 'gotta'.",
+  "Escoge 1 escena corta y repite 2 líneas imitando el tono.",
+  "Cuenta cuántas palabras básicas (the, go, want, know) reconoces.",
+  "Resume en voz alta de qué trató el episodio en 1 oración."
+];
+
+const SONGS_FOCUS_BY_DAY = [
+  "Enfócate en canciones lentas y claras para captar cada vocal.",
+  "Canta el coro completo 2 veces sin pausar la pista.",
+  "Subraya 3 verbos que escuches repetidos en la letra.",
+  "Intenta unir las palabras tal como lo hace el cantante (connected speech).",
+  "Escucha 1 canción sin ver la letra y luego compruébala.",
+  "Elige tu verso favorito y léelo en voz alta como un poema."
+];
+
+const VOCAB_FOCUS_BY_DAY = [
+  "Repasa pronunciación en voz alta 3 veces por palabra.",
+  "Crea 1 oración corta personal usando 3 palabras de la lista.",
+  "Tapa la traducción al español y dime el significado rápido.",
+  "Tapa la palabra en inglés y recuérdala viendo el español.",
+  "Escribe en tu libreta las 2 palabras que más te cuestan hoy.",
+  "Haz un repaso rápido mezclando palabras viejas y nuevas."
+];
+
+function pickByDay(arr, day) {
+  return arr[(Math.max(1, day) - 1) % arr.length];
+}
+
+/* Cada fase suma exactamente 90 minutos (1 hora y media) */
+function getPhaseChecklistForDay(phaseNum, day) {
+  const pSetList = DAILY_PIMSLEUR_SETS[phaseNum] || DAILY_PIMSLEUR_SETS[1];
+  const pSet = pickByDay(pSetList, day);
+  const seriesTip = pickByDay(SERIES_FOCUS_BY_DAY, day);
+  const songTip = pickByDay(SONGS_FOCUS_BY_DAY, day);
+  const vocabTip = pickByDay(VOCAB_FOCUS_BY_DAY, day);
+
+  if (phaseNum === 1) {
+    return [
+      {
+        label: `Día ${day} • Pimsleur: ${pSet.topic} (25 min en voz alta)`,
+        minutes: 25,
+        type: "pimsleur",
+        missionTitle: `Día ${day} • Pimsleur: ${pSet.topic}`,
+        objective: "Escucha cada frase, repite en voz alta imitando el ritmo y responde antes de mirar.",
+        steps: [
+          "Min 0–5: Escucha todas las líneas del diálogo sin leer.",
+          "Min 5–18: Repite en voz alta usando el botón 'Oír'.",
+          "Min 18–25: Traduce del español al inglés en voz alta."
+        ],
+        dialogue: pSet.dialogue
+      },
+      {
+        label: `Día ${day} • Serie con subtítulos en español`,
+        minutes: 25,
+        type: "guide",
+        missionTitle: `Día ${day} • Serie (subtítulos en español)`,
+        objective: seriesTip,
+        steps: [
+          "Pon audio en inglés y subtítulos en español.",
+          `Reto de hoy: ${seriesTip}`,
+          "Anota 2 expresiones útiles en tu pestaña 'Vocabulario y notas'."
+        ]
+      },
+      {
+        label: `Día ${day} • 5 a 8 canciones en inglés con letra`,
+        minutes: 20,
+        type: "guide",
+        missionTitle: `Día ${day} • Canciones con letra`,
+        objective: songTip,
+        steps: [
+          "Abre la letra en inglés de tus canciones.",
+          `Reto de hoy: ${songTip}`,
+          "Sigue el ritmo en voz alta o susurrando."
+        ]
+      },
+      {
+        label: `Día ${day} • Practicar las 100 palabras más comunes`,
+        minutes: 12,
+        type: "guide",
+        missionTitle: `Día ${day} • Top 100 palabras`,
+        objective: vocabTip,
+        steps: [
+          "Ve a la pestaña 'Vocabulario y notas' y filtra por 'Top 100'.",
+          `Reto de hoy: ${vocabTip}`,
+          "Marca con '+' las que ya domines."
+        ]
+      },
+      {
+        label: `Día ${day} • Sesión corta opcional en app (Duolingo / LingoDeer)`,
+        minutes: 8,
+        type: "guide",
+        missionTitle: `Día ${day} • Cierre rápido en app`,
+        objective: "Mantén la racha diaria sin exceder 8 minutos.",
+        steps: [
+          "Haz 1 o 2 lecciones rápidas pronunciando en voz alta.",
+          "Cierra al cumplir los 8 minutos."
+        ]
+      }
+    ];
+  }
+
+  if (phaseNum === 2) {
+    return [
+      {
+        label: `Día ${day} • Pimsleur: ${pSet.topic} (25 min en voz alta)`,
+        minutes: 25,
+        type: "pimsleur",
+        missionTitle: `Día ${day} • Pimsleur Fase 2: ${pSet.topic}`,
+        objective: "Responde cada vez más rápido sin traducir palabra por palabra.",
+        steps: [
+          "Min 0–5: Escucha y responde en voz alta sin leer.",
+          "Min 5–18: Repite el diálogo cuidando la entonación.",
+          "Min 18–25: Cambia una palabra en cada frase para crear variaciones."
+        ],
+        dialogue: pSet.dialogue
+      },
+      {
+        label: `Día ${day} • Lección de Assimil + regla de repaso (desde la 51)`,
+        minutes: 25,
+        type: "guide",
+        missionTitle: `Día ${day} • Assimil (Método intuitivo)`,
+        objective: "Escucha y lee la lección actual y aplica el repaso automático si superaste la 50.",
+        steps: [
+          `Hoy trabajas tu Lección ${state.assimilLesson} de Assimil.`,
+          state.assimilLesson > 50
+            ? `Repaso activo: traduce al inglés la Lección ${state.assimilLesson - 50}.`
+            : "Lee la traducción solo cuando no entiendas una frase.",
+          "Repite en voz alta imitando la melodía."
+        ]
+      },
+      {
+        label: `Día ${day} • Serie con subtítulos en inglés`,
+        minutes: 20,
+        type: "guide",
+        missionTitle: `Día ${day} • Serie (subtítulos en inglés)`,
+        objective: seriesTip,
+        steps: [
+          "Audio en inglés + subtítulos EN INGLÉS.",
+          `Reto de hoy: ${seriesTip}`,
+          "Anota 3 expresiones nuevas en tu libreta."
+        ]
+      },
+      {
+        label: `Día ${day} • Vocabulario hasta 500 palabras`,
+        minutes: 12,
+        type: "guide",
+        missionTitle: `Día ${day} • Base 500 palabras`,
+        objective: vocabTip,
+        steps: [
+          "Abre 'Vocabulario y notas' → filtro 'Base 500'.",
+          `Reto de hoy: ${vocabTip}`
+        ]
+      },
+      {
+        label: `Día ${day} • Música o app de apoyo`,
+        minutes: 8,
+        type: "guide",
+        missionTitle: `Día ${day} • Refuerzo ligero`,
+        objective: songTip,
+        steps: [
+          `Opción A: ${songTip}`,
+          "Opción B: 1 lección corta de repaso en tu app."
+        ]
+      }
+    ];
+  }
+
+  if (phaseNum === 3) {
+    return [
+      {
+        label: `Día ${day} • Glossika / fluidez: ${pSet.topic}`,
+        minutes: 25,
+        type: "pimsleur",
+        missionTitle: `Día ${day} • Glossika: ${pSet.topic}`,
+        objective: "Automatizar frases completas de conversación real.",
+        steps: [
+          "Escucha cada frase con 'Oír', repítela 2 veces en voz alta.",
+          "Opcional: ve a la pestaña 'Práctica Glossika' para escribir y verificar."
+        ],
+        dialogue: pSet.dialogue
+      },
+      {
+        label: `Día ${day} • Serie o video en inglés SIN subtítulos`,
+        minutes: 30,
+        type: "guide",
+        missionTitle: `Día ${day} • Inmersión SIN subtítulos`,
+        objective: "Entrenar comprensión real por contexto y entonación.",
+        steps: [
+          "Apaga todos los subtítulos.",
+          `Reto de hoy: ${seriesTip}`,
+          "Al minuto 15 resume en voz alta qué está ocurriendo."
+        ]
+      },
+      {
+        label: `Día ${day} • Vocabulario hacia las 1,000 palabras`,
+        minutes: 20,
+        type: "guide",
+        missionTitle: `Día ${day} • Meta 1,000 palabras`,
+        objective: vocabTip,
+        steps: [
+          "Abre 'Vocabulario y notas' → filtro 'Meta 1,000'.",
+          `Reto de hoy: ${vocabTip}`
+        ]
+      },
+      {
+        label: `Día ${day} • Curso de perfeccionamiento / pronunciación`,
+        minutes: 15,
+        type: "guide",
+        missionTitle: `Día ${day} • Perfeccionamiento`,
+        objective: "Pulir detalles finos de pronunciación y conectores.",
+        steps: [
+          "Elige un tema (phrasal verbs, sonido 'th', entonación de preguntas).",
+          "Graba 1 minuto de tu voz hablando y escúchalo."
+        ]
+      }
+    ];
+  }
+
+  return [
+    {
+      label: `Día ${day} • Intercambio de idiomas (Discord / Tandem / HelloTalk)`,
+      minutes: 40,
+      type: "guide",
+      missionTitle: `Día ${day} • Conversación real`,
+      objective: "Hablar con nativos o compañeros en inglés para soltar la fluidez.",
+      steps: [
+        "Dedica 20 min a hablar en inglés y 20 min a ayudar en español.",
+        "Describe ideas con tus palabras si olvidas un término.",
+        "Anota 3 frases naturales que escuchaste."
+      ]
+    },
+    {
+      label: `Día ${day} • Podcast o radio en inglés`,
+      minutes: 30,
+      type: "guide",
+      missionTitle: `Día ${day} • Podcast / Radio`,
+      objective: "Acostumbrar tu oído a acentos reales y velocidad natural.",
+      steps: [
+        "Escucha un episodio sobre música, tecnología, noticias o entrevistas.",
+        "Repite en voz alta alguna frase llamativa del locutor."
+      ]
+    },
+    {
+      label: `Día ${day} • Leer noticia o artículo corto y anotar modismos`,
+      minutes: 20,
+      type: "guide",
+      missionTitle: `Día ${day} • Lectura y modismos`,
+      objective: "Ampliar vocabulario real y expresiones idiomáticas.",
+      steps: [
+        "Lee un artículo corto en inglés.",
+        "Guarda los modismos nuevos en tu 'Libreta de expresiones'."
+      ]
+    }
+  ];
+}
 
 const GLOSSIKA_SENTENCES = [
   { en: "I want to learn English step by step.", es: "Quiero aprender inglés paso a paso." },
   { en: "Consistency every day matters more than speed.", es: "La constancia todos los días importa más que la velocidad." },
   { en: "Can you repeat that a little slower please?", es: "¿Puedes repetir eso un poco más despacio, por favor?" },
   { en: "I am watching this show without subtitles today.", es: "Hoy estoy viendo esta serie sin subtítulos." },
-  { en: "What does this expression mean in everyday conversation?", es: "¿Qué significa esta expresión en una conversación cotidiana?" }
+  { en: "What does this expression mean in everyday conversation?", es: "¿Qué significa esta expresión en una conversación cotidiana?" },
+  { en: "I am going to visit my family this weekend.", es: "Voy a visitar a mi familia este fin de semana." }
 ];
 
 const INITIAL_VOCAB = [
@@ -315,9 +464,7 @@ function defaultState() {
 }
 
 let state = loadState();
-
-/* Estado del temporizador de misión */
-let activeMission = null; // { phaseNum, idx, key, totalSeconds, remainingSeconds, intervalId }
+let activeMission = null;
 
 function loadState() {
   try {
@@ -364,7 +511,7 @@ function playFinishBeep() {
       ctx.close();
     }, 350);
   } catch {
-    // Si el navegador bloquea audio automático, simplemente continúa
+    // Silencioso si el navegador bloquea el audio
   }
 }
 
@@ -375,18 +522,38 @@ function formatMMSS(totalSeconds) {
   return `${mins}:${secs}`;
 }
 
-function getPhaseDoneCount(phaseNum) {
-  const items = PHASE_CHECKLISTS[phaseNum] || [];
+function checkKey(day, phaseNum, idx) {
+  return `d${day}_p${phaseNum}_i${idx}`;
+}
+
+function getPhaseDoneCountForDay(phaseNum, day) {
+  const items = getPhaseChecklistForDay(phaseNum, day);
   let done = 0;
   items.forEach((_, idx) => {
-    if (state.completedChecks[`p${phaseNum}_i${idx}`]) done += 1;
+    if (state.completedChecks[checkKey(day, phaseNum, idx)]) done += 1;
   });
   return { done, total: items.length };
 }
 
-function getPhaseTotalMinutes(phaseNum) {
-  const items = PHASE_CHECKLISTS[phaseNum] || [];
-  return items.reduce((acc, item) => acc + item.minutes, 0);
+function getPhaseTotalMinutes(phaseNum, day) {
+  return getPhaseChecklistForDay(phaseNum, day).reduce((acc, item) => acc + item.minutes, 0);
+}
+
+/* Cambia el día y salta automáticamente a la siguiente fase si completaste los días de la actual */
+function setDayAndAutoPhase(newDay) {
+  const oldPhase = getPhaseFromDay(state.day).num;
+  state.day = Math.max(1, newDay);
+  const newPhaseObj = getPhaseFromDay(state.day);
+
+  // Siempre sincroniza la fase seleccionada con el día actual
+  state.selectedPhase = newPhaseObj.num;
+  saveState();
+  renderTopStats();
+  renderPhaseSelectionAndChecklist();
+
+  if (newPhaseObj.num > oldPhase) {
+    alert(`🎉 ¡Felicidades! Completaste los días de la Fase ${oldPhase}. Ahora avanzaste automáticamente a la Fase ${newPhaseObj.num}.`);
+  }
 }
 
 function renderTopStats() {
@@ -397,8 +564,7 @@ function renderTopStats() {
 
   const hintEl = document.getElementById("assimilReviewHint");
   if (state.assimilLesson > 50) {
-    const reviewLesson = state.assimilLesson - 50;
-    hintEl.textContent = `Repaso activo: hoy también repasa la Lección ${reviewLesson}`;
+    hintEl.textContent = `Repaso activo: hoy también repasa la Lección ${state.assimilLesson - 50}`;
   } else {
     hintEl.textContent = `Faltan ${51 - state.assimilLesson} lecciones para activar el repaso desde la 1`;
   }
@@ -413,7 +579,7 @@ function renderPhaseSelectionAndChecklist() {
     : 1;
 
   [1, 2, 3, 4].forEach((pNum) => {
-    const { done, total } = getPhaseDoneCount(pNum);
+    const { done, total } = getPhaseDoneCountForDay(pNum, state.day);
     const summaryEl = document.getElementById(`phaseSummary${pNum}`);
     if (summaryEl) {
       summaryEl.textContent = `${PHASE_META[pNum].range} • ${done}/${total}`;
@@ -427,9 +593,9 @@ function renderPhaseSelectionAndChecklist() {
   });
 
   const meta = PHASE_META[activePhaseNum];
-  const items = PHASE_CHECKLISTS[activePhaseNum];
-  document.getElementById("selectedPhaseTitle").textContent = meta.title;
-  document.getElementById("phaseTotalTime").textContent = `Total: ${getPhaseTotalMinutes(activePhaseNum)} min (1h 30m)`;
+  const items = getPhaseChecklistForDay(activePhaseNum, state.day);
+  document.getElementById("selectedPhaseTitle").textContent = `${meta.title} — Día ${state.day}`;
+  document.getElementById("phaseTotalTime").textContent = `Total: ${getPhaseTotalMinutes(activePhaseNum, state.day)} min (1h 30m)`;
 
   const container = document.getElementById("checklistContainer");
   container.innerHTML = "";
@@ -437,7 +603,7 @@ function renderPhaseSelectionAndChecklist() {
   let doneCount = 0;
 
   items.forEach((item, idx) => {
-    const key = `p${activePhaseNum}_i${idx}`;
+    const key = checkKey(state.day, activePhaseNum, idx);
     const isDone = Boolean(state.completedChecks[key]);
     if (isDone) doneCount += 1;
 
@@ -451,9 +617,7 @@ function renderPhaseSelectionAndChecklist() {
     checkbox.type = "checkbox";
     checkbox.checked = isDone;
     checkbox.title = "Marcar / desmarcar manualmente";
-    checkbox.addEventListener("click", (e) => {
-      e.stopPropagation();
-    });
+    checkbox.addEventListener("click", (e) => e.stopPropagation());
     checkbox.addEventListener("change", () => {
       state.completedChecks[key] = checkbox.checked;
       saveState();
@@ -473,18 +637,13 @@ function renderPhaseSelectionAndChecklist() {
 
     textWrap.append(titleSpan, metaSpan);
     mainArea.append(checkbox, textWrap);
-
-    mainArea.addEventListener("click", () => {
-      openMissionModal(activePhaseNum, idx);
-    });
+    mainArea.addEventListener("click", () => openMissionModal(activePhaseNum, idx));
 
     const openBtn = document.createElement("button");
     openBtn.type = "button";
     openBtn.className = "btn btn-small btn-primary";
     openBtn.textContent = isDone ? "Repetir" : `Iniciar ${item.minutes}m`;
-    openBtn.addEventListener("click", () => {
-      openMissionModal(activePhaseNum, idx);
-    });
+    openBtn.addEventListener("click", () => openMissionModal(activePhaseNum, idx));
 
     row.append(mainArea, openBtn);
     container.appendChild(row);
@@ -493,7 +652,7 @@ function renderPhaseSelectionAndChecklist() {
   document.getElementById("checklistProgress").textContent = `${doneCount} / ${items.length} completados`;
 }
 
-/* ====== Funciones del Modal / Temporizador ====== */
+/* ====== Modal / Temporizador ====== */
 
 function updateTimerUI() {
   if (!activeMission) return;
@@ -523,8 +682,9 @@ function finishMissionAndCheck() {
 
 function openMissionModal(phaseNum, idx) {
   stopTimerInterval();
-  const item = PHASE_CHECKLISTS[phaseNum][idx];
-  const key = `p${phaseNum}_i${idx}`;
+  const items = getPhaseChecklistForDay(phaseNum, state.day);
+  const item = items[idx];
+  const key = checkKey(state.day, phaseNum, idx);
   const totalSeconds = item.minutes * 60;
 
   activeMission = {
@@ -536,14 +696,13 @@ function openMissionModal(phaseNum, idx) {
     intervalId: null
   };
 
-  document.getElementById("missionBadge").textContent = `Fase ${phaseNum} • ${item.minutes} min`;
+  document.getElementById("missionBadge").textContent = `Fase ${phaseNum} • Día ${state.day} • ${item.minutes} min`;
   document.getElementById("missionTitle").textContent = item.missionTitle || item.label;
   document.getElementById("timerStatus").textContent = "Presiona Iniciar cuando estés listo. Al llegar a 00:00 se marcará automáticamente.";
 
   const contentEl = document.getElementById("missionContent");
   contentEl.innerHTML = "";
 
-  // Caja de objetivo y pasos
   const guideBox = document.createElement("div");
   guideBox.className = "mission-box";
 
@@ -567,7 +726,6 @@ function openMissionModal(phaseNum, idx) {
   guideBox.appendChild(ul);
   contentEl.appendChild(guideBox);
 
-  // Si es lección Pimsleur / con diálogo interactivo
   if (item.dialogue && item.dialogue.length > 0) {
     const pBox = document.createElement("div");
     pBox.className = "mission-box";
@@ -623,10 +781,7 @@ function startMissionTimer() {
     if (!activeMission) return;
     activeMission.remainingSeconds -= 1;
     updateTimerUI();
-
-    if (activeMission.remainingSeconds <= 0) {
-      finishMissionAndCheck();
-    }
+    if (activeMission.remainingSeconds <= 0) finishMissionAndCheck();
   }, 1000);
 }
 
@@ -749,27 +904,25 @@ function bindEvents() {
   });
 
   document.getElementById("prevDayBtn").addEventListener("click", () => {
-    state.day = Math.max(1, state.day - 1);
-    saveState();
-    renderTopStats();
+    setDayAndAutoPhase(state.day - 1);
   });
 
   document.getElementById("nextDayBtn").addEventListener("click", () => {
-    state.day += 1;
-    saveState();
-    renderTopStats();
+    setDayAndAutoPhase(state.day + 1);
   });
 
   document.getElementById("prevAssimilBtn").addEventListener("click", () => {
     state.assimilLesson = Math.max(1, state.assimilLesson - 1);
     saveState();
     renderTopStats();
+    renderPhaseSelectionAndChecklist();
   });
 
   document.getElementById("nextAssimilBtn").addEventListener("click", () => {
     state.assimilLesson += 1;
     saveState();
     renderTopStats();
+    renderPhaseSelectionAndChecklist();
   });
 
   document.querySelectorAll(".tab").forEach((btn) => {
@@ -781,17 +934,13 @@ function bindEvents() {
     });
   });
 
-  /* Controles del modal de misión */
   document.getElementById("closeMissionBtn").addEventListener("click", closeMissionModal);
   document.getElementById("startTimerBtn").addEventListener("click", startMissionTimer);
   document.getElementById("pauseTimerBtn").addEventListener("click", pauseMissionTimer);
   document.getElementById("resetTimerBtn").addEventListener("click", resetMissionTimer);
   document.getElementById("completeNowBtn").addEventListener("click", finishMissionAndCheck);
-
   document.getElementById("missionModal").addEventListener("click", (e) => {
-    if (e.target.id === "missionModal") {
-      closeMissionModal();
-    }
+    if (e.target.id === "missionModal") closeMissionModal();
   });
 
   document.getElementById("speakSentenceBtn").addEventListener("click", () => {
