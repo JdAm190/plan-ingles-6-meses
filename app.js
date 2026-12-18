@@ -1,4 +1,11 @@
-const STORAGE_KEY = "plan_ingles_6_meses_v1";
+const STORAGE_KEY = "plan_ingles_6_meses_v2";
+
+const PHASE_META = {
+  1: { title: "2. Checklist de la Fase 1 (Meses 1–2 • Días 1–60)" },
+  2: { title: "2. Checklist de la Fase 2 (Meses 2.5–4.5 • Días 61–135)" },
+  3: { title: "2. Checklist de la Fase 3 (Meses 4.5–6 • Días 136–180)" },
+  4: { title: "2. Checklist de la Fase 4 (Mes 6 en adelante • Día 181+)" }
+};
 
 const PHASE_CHECKLISTS = {
   1: [
@@ -55,9 +62,17 @@ const INITIAL_VOCAB = [
   { id: "w16", en: "accomplish", es: "lograr / cumplir", tier: 1000 }
 ];
 
+function getPhaseFromDay(day) {
+  if (day <= 60) return { num: 1, label: "Fase 1 (Meses 1–2)", goal: "Meta Fase 1: 100 palabras" };
+  if (day <= 135) return { num: 2, label: "Fase 2 (Meses 2.5–4.5)", goal: "Meta Fase 2: 500 palabras" };
+  if (day <= 180) return { num: 3, label: "Fase 3 (Meses 4.5–6)", goal: "Meta Fase 3: 1,000 palabras" };
+  return { num: 4, label: "Fase 4 (Mes 6+)", goal: "Mantén 1,000+ palabras y charla" };
+}
+
 function defaultState() {
   return {
     day: 1,
+    selectedPhase: 1,
     assimilLesson: 1,
     glossikaIndex: 0,
     vocabFilter: "all",
@@ -85,13 +100,6 @@ function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
-function getPhaseFromDay(day) {
-  if (day <= 60) return { num: 1, label: "Fase 1 (Meses 1–2)", goal: "Meta Fase 1: 100 palabras" };
-  if (day <= 135) return { num: 2, label: "Fase 2 (Meses 2.5–4.5)", goal: "Meta Fase 2: 500 palabras" };
-  if (day <= 180) return { num: 3, label: "Fase 3 (Meses 4.5–6)", goal: "Meta Fase 3: 1,000 palabras" };
-  return { num: 4, label: "Fase 4 (Mes 6+)", goal: "Mantén 1,000+ palabras y charla" };
-}
-
 function speakEnglish(text) {
   if (!("speechSynthesis" in window)) return;
   window.speechSynthesis.cancel();
@@ -102,9 +110,9 @@ function speakEnglish(text) {
 }
 
 function renderTopStats() {
-  const phase = getPhaseFromDay(state.day);
+  const dayPhase = getPhaseFromDay(state.day);
   document.getElementById("dayNumber").textContent = `Día ${state.day}`;
-  document.getElementById("phaseBadge").textContent = phase.label;
+  document.getElementById("phaseBadge").textContent = dayPhase.label;
   document.getElementById("assimilLesson").textContent = `Lección ${state.assimilLesson}`;
 
   const hintEl = document.getElementById("assimilReviewHint");
@@ -116,23 +124,27 @@ function renderTopStats() {
   }
 
   document.getElementById("masteredCount").textContent = String(state.masteredWords.length);
-  document.getElementById("vocabMilestone").textContent = phase.goal;
-
-  document.querySelectorAll(".phase-card").forEach((card) => {
-    card.classList.toggle("current", Number(card.dataset.phase) === phase.num);
-  });
+  document.getElementById("vocabMilestone").textContent = dayPhase.goal;
 }
 
-function renderChecklist() {
-  const phase = getPhaseFromDay(state.day);
-  const items = PHASE_CHECKLISTS[phase.num] || [];
+function renderPhaseSelectionAndChecklist() {
+  const activePhaseNum = Number(state.selectedPhase) || 1;
+  const meta = PHASE_META[activePhaseNum] || PHASE_META[1];
+  const items = PHASE_CHECKLISTS[activePhaseNum] || [];
+
+  document.querySelectorAll(".phase-card.selectable").forEach((card) => {
+    card.classList.toggle("selected", Number(card.dataset.phase) === activePhaseNum);
+  });
+
+  document.getElementById("selectedPhaseTitle").textContent = meta.title;
+
   const container = document.getElementById("checklistContainer");
   container.innerHTML = "";
 
   let doneCount = 0;
 
   items.forEach((labelText, idx) => {
-    const key = `d${state.day}_i${idx}`;
+    const key = `p${activePhaseNum}_i${idx}`;
     const isDone = Boolean(state.completedChecks[key]);
     if (isDone) doneCount += 1;
 
@@ -145,7 +157,7 @@ function renderChecklist() {
     checkbox.addEventListener("change", () => {
       state.completedChecks[key] = checkbox.checked;
       saveState();
-      renderChecklist();
+      renderPhaseSelectionAndChecklist();
     });
 
     const span = document.createElement("span");
@@ -245,18 +257,39 @@ function renderNotes() {
 }
 
 function bindEvents() {
+  document.querySelectorAll(".phase-card.selectable").forEach((card) => {
+    const selectThisPhase = () => {
+      state.selectedPhase = Number(card.dataset.phase);
+      saveState();
+      renderPhaseSelectionAndChecklist();
+      document.getElementById("selectedPhaseChecklistCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+
+    card.addEventListener("click", selectThisPhase);
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        selectThisPhase();
+      }
+    });
+  });
+
+  document.getElementById("syncDayToPhaseBtn").addEventListener("click", () => {
+    state.selectedPhase = getPhaseFromDay(state.day).num;
+    saveState();
+    renderPhaseSelectionAndChecklist();
+  });
+
   document.getElementById("prevDayBtn").addEventListener("click", () => {
     state.day = Math.max(1, state.day - 1);
     saveState();
     renderTopStats();
-    renderChecklist();
   });
 
   document.getElementById("nextDayBtn").addEventListener("click", () => {
     state.day += 1;
     saveState();
     renderTopStats();
-    renderChecklist();
   });
 
   document.getElementById("prevAssimilBtn").addEventListener("click", () => {
@@ -351,7 +384,7 @@ function bindEvents() {
 
 function renderAll() {
   renderTopStats();
-  renderChecklist();
+  renderPhaseSelectionAndChecklist();
   renderGlossika();
   renderVocab();
   renderNotes();
