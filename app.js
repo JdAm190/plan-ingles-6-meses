@@ -1,10 +1,10 @@
-const STORAGE_KEY = "plan_ingles_6_meses_v2";
+const STORAGE_KEY = "plan_ingles_6_meses_v3";
 
 const PHASE_META = {
-  1: { title: "2. Checklist de la Fase 1 (Meses 1–2 • Días 1–60)" },
-  2: { title: "2. Checklist de la Fase 2 (Meses 2.5–4.5 • Días 61–135)" },
-  3: { title: "2. Checklist de la Fase 3 (Meses 4.5–6 • Días 136–180)" },
-  4: { title: "2. Checklist de la Fase 4 (Mes 6 en adelante • Día 181+)" }
+  1: { title: "2. Checklist de la Fase 1 (Meses 1–2 • Días 1–60)", range: "Días 1–60" },
+  2: { title: "2. Checklist de la Fase 2 (Meses 2.5–4.5 • Días 61–135)", range: "Días 61–135" },
+  3: { title: "2. Checklist de la Fase 3 (Meses 4.5–6 • Días 136–180)", range: "Días 136–180" },
+  4: { title: "2. Checklist de la Fase 4 (Mes 6 en adelante • Día 181+)", range: "Día 181+" }
 };
 
 const PHASE_CHECKLISTS = {
@@ -90,7 +90,11 @@ function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultState();
-    return { ...defaultState(), ...JSON.parse(raw) };
+    const parsed = JSON.parse(raw);
+    const merged = { ...defaultState(), ...parsed };
+    const p = Number(merged.selectedPhase);
+    merged.selectedPhase = [1, 2, 3, 4].includes(p) ? p : 1;
+    return merged;
   } catch {
     return defaultState();
   }
@@ -107,6 +111,15 @@ function speakEnglish(text) {
   utterance.lang = "en-US";
   utterance.rate = 0.95;
   window.speechSynthesis.speak(utterance);
+}
+
+function getPhaseDoneCount(phaseNum) {
+  const items = PHASE_CHECKLISTS[phaseNum] || [];
+  let done = 0;
+  items.forEach((_, idx) => {
+    if (state.completedChecks[`p${phaseNum}_i${idx}`]) done += 1;
+  });
+  return { done, total: items.length };
 }
 
 function renderTopStats() {
@@ -128,14 +141,26 @@ function renderTopStats() {
 }
 
 function renderPhaseSelectionAndChecklist() {
-  const activePhaseNum = Number(state.selectedPhase) || 1;
-  const meta = PHASE_META[activePhaseNum] || PHASE_META[1];
-  const items = PHASE_CHECKLISTS[activePhaseNum] || [];
+  const activePhaseNum = [1, 2, 3, 4].includes(Number(state.selectedPhase))
+    ? Number(state.selectedPhase)
+    : 1;
 
-  document.querySelectorAll(".phase-card.selectable").forEach((card) => {
-    card.classList.toggle("selected", Number(card.dataset.phase) === activePhaseNum);
+  [1, 2, 3, 4].forEach((pNum) => {
+    const { done, total } = getPhaseDoneCount(pNum);
+    const summaryEl = document.getElementById(`phaseSummary${pNum}`);
+    if (summaryEl) {
+      summaryEl.textContent = `${PHASE_META[pNum].range} • ${done}/${total}`;
+    }
   });
 
+  document.querySelectorAll("#phaseSelector .phase-card.selectable").forEach((btn) => {
+    const isSelected = Number(btn.dataset.phase) === activePhaseNum;
+    btn.classList.toggle("selected", isSelected);
+    btn.setAttribute("aria-pressed", String(isSelected));
+  });
+
+  const meta = PHASE_META[activePhaseNum];
+  const items = PHASE_CHECKLISTS[activePhaseNum];
   document.getElementById("selectedPhaseTitle").textContent = meta.title;
 
   const container = document.getElementById("checklistContainer");
@@ -179,7 +204,6 @@ function renderGlossika() {
   const fb = document.getElementById("sentenceFeedback");
   fb.classList.add("hidden");
   fb.innerHTML = "";
-  state.currentSentence = item;
 }
 
 function renderVocab() {
@@ -257,21 +281,15 @@ function renderNotes() {
 }
 
 function bindEvents() {
-  document.querySelectorAll(".phase-card.selectable").forEach((card) => {
-    const selectThisPhase = () => {
-      state.selectedPhase = Number(card.dataset.phase);
-      saveState();
-      renderPhaseSelectionAndChecklist();
-      document.getElementById("selectedPhaseChecklistCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
-    };
-
-    card.addEventListener("click", selectThisPhase);
-    card.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        selectThisPhase();
-      }
-    });
+  const phaseSelector = document.getElementById("phaseSelector");
+  phaseSelector.addEventListener("click", (e) => {
+    const btn = e.target.closest(".phase-card.selectable");
+    if (!btn) return;
+    const pNum = Number(btn.dataset.phase);
+    if (![1, 2, 3, 4].includes(pNum)) return;
+    state.selectedPhase = pNum;
+    saveState();
+    renderPhaseSelectionAndChecklist();
   });
 
   document.getElementById("syncDayToPhaseBtn").addEventListener("click", () => {
