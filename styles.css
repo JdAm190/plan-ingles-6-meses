@@ -388,3 +388,9 @@ input[type="text"]:focus {
   display: block;
   color: var(--muted);
 }
+button.phase-card.selectable {
+  text-align: left;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+}
