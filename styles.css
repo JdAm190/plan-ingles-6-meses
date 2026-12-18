@@ -7,7 +7,6 @@
   --accent: #38bdf8;
   --accent-dark: #0284c7;
   --ok: #22c55e;
-  --warn: #f59e0b;
   --border: #334155;
 }
 
@@ -158,6 +157,48 @@ body {
   font-size: 1.05rem;
 }
 
+.phases-roadmap {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.phase-card.selectable {
+  background: var(--surface-2);
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.phase-card.selectable:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+.phase-card.selected {
+  background: rgba(56, 189, 248, 0.1);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.phase-card h3 {
+  margin: 0 0 4px;
+  font-size: 0.98rem;
+}
+
+.phase-tag {
+  display: inline-block;
+  font-size: 0.75rem;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.phase-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
 .checklist {
   display: flex;
   flex-direction: column;
@@ -183,28 +224,6 @@ body {
 .check-item.done span {
   text-decoration: line-through;
   color: var(--muted);
-}
-
-.phases-roadmap {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 12px;
-}
-
-.phase-card h3 {
-  margin: 0 0 6px;
-  font-size: 0.98rem;
-}
-
-.phase-card p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.88rem;
-}
-
-.phase-card.current {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
 }
 
 .audio-bar {
